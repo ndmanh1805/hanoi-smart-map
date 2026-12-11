@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bản đồ Thông minh Hà Nội</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- 2 PHẦN BÊN TRÁI: TRỢ LÝ AI -->
+    <aside class="ai-sidebar">
+      <div class="sidebar-header">
+        <h1>Bản đồ Thông minh Hà Nội</h1>
+        <p>Trợ lý khám phá địa điểm &amp; dẫn đường Thủ đô</p>
+      </div>
+
+      <div id="chatHistory" class="chat-history">
+        <div class="msg msg-ai welcome-card">
+          <p class="welcome-text">
+            Xin chào! Mình là trợ lý bản đồ Hà Nội. Bạn có thể hỏi mình về các địa điểm,
+            hồ nước, phường xã, tìm tiện ích xung quanh hoặc nhờ tìm đường đi ngắn nhất
+            trong thành phố.
+          </p>
+          <p class="welcome-sub">Bạn muốn thử bắt đầu với một gợi ý dưới đây không?</p>
+          <div class="welcome-suggestions">
+            <button
+              class="suggest-card"
+              type="button"
+              data-q="Liệt kê 5 hồ có diện tích lớn nhất Hà Nội"
+            >
+              <span class="suggest-tag">Khám phá địa lý</span>
+              <span class="suggest-q">Liệt kê 5 hồ có diện tích lớn nhất Hà Nội</span>
+            </button>
+            <button
+              class="suggest-card"
+              type="button"
+              data-q="Tìm đường đi ngắn nhất từ Hồ Tây đến Bệnh viện Bạch Mai"
+            >
+              <span class="suggest-tag">Dẫn đường nhanh</span>
+              <span class="suggest-q">Tìm đường đi ngắn nhất từ Hồ Tây đến Bệnh viện Bạch Mai</span>
+            </button>
+            <button
+              class="suggest-card"
+              type="button"
+              data-q="Tìm 5 cây ATM gần Hồ Tây trong bán kính 1500m"
+            >
+              <span class="suggest-tag">Tiện ích lân cận</span>
+              <span class="suggest-q">Tìm 5 cây ATM gần Hồ Tây trong bán kính 1500m</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <form id="askForm" class="chat-input-bar">
+        <input
+          id="questionInput"
+          type="text"
+          placeholder="Hỏi về địa điểm, tiện ích hoặc đường đi tại Hà Nội..."
+          autocomplete="off"
+          required
+        />
+        <button id="sendBtn" type="submit">Gửi</button>
+      </form>
+    </aside>
+
+    <!-- 4 PHẦN BÊN PHẢI: BẢN ĐỒ LEAFLET + CHÚ THÍCH -->
+    <main class="map-stage">
+      <div class="map-toolbar">
+        <span class="status-dot"></span>
+        <span id="mapCounter">Sẵn sàng • Bản đồ Hà Nội</span>
+        <button id="btnResetView" class="map-tool-btn" type="button">Về Hà Nội</button>
+        <button id="btnClearMap" class="map-tool-btn" type="button">Xóa lớp vẽ</button>
+      </div>
+
+      <div id="map"></div>
+
+      <!-- Bảng chú thích đầy đủ -->
+      <div class="map-legend">
+        <div id="legendToggle" class="legend-header">
+          <span>Chú thích bản đồ</span>
+          <span id="legendArrow">▼</span>
+        </div>
+        <div id="legendBody" class="legend-body">
+          <div class="legend-group-title">Dẫn đường &amp; Giao thông</div>
+          <div class="legend-item">
+            <span class="sym-line-route"></span>
+            <span>Tuyến đường đi ngắn nhất</span>
+          </div>
+          <div class="legend-item">
+            <span class="sym-pin sym-start">A</span>
+            <span>Điểm xuất phát</span>
+          </div>
+          <div class="legend-item">
+            <span class="sym-pin sym-end">B</span>
+            <span>Điểm đích đến</span>
+          </div>
+          <div class="legend-item">
+            <span class="sym-line-road"></span>
+            <span>Tuyến đường / Sông suối</span>
+          </div>
+
+          <div class="legend-group-title">Địa điểm &amp; Khu vực</div>
+          <div class="legend-item">
+            <span class="sym-poi"></span>
+            <span>Tiện ích (ATM, bệnh viện, trường học...)</span>
+          </div>
+          <div class="legend-item">
+            <span class="sym-poly-water"></span>
+            <span>Hồ, ao, sông, mặt nước</span>
+          </div>
+          <div class="legend-item">
+            <span class="sym-poly-green"></span>
+            <span>Công viên, không gian xanh</span>
+          </div>
+          <div class="legend-item">
+            <span class="sym-poly-admin"></span>
+            <span>Ranh giới phường/xã &amp; công trình</span>
+          </div>
+
+          <div class="legend-note">
+            • Bấm vào điểm hoặc tuyến đường trên bản đồ để xem thông tin chi tiết.<br />
+            • Bấm vào một dòng trong danh sách bên trái để phóng tới đúng vị trí.
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
